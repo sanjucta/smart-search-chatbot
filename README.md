@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Search RAG Chatbot
 
-## Getting Started
+This project is a Next.js chatbot that uses Retrieval-Augmented Generation (RAG) to improve model answers with domain-specific content.
 
-First, run the development server:
+It augments LLM knowledge with a vector database exposed by the WP Engine AI Toolkit plugin (via a Smart Search GraphQL endpoint), then asks a Google Vertex-hosted Gemini model to answer using that retrieved context.
+
+## What This Project Does
+
+1. Takes a user question in the chat UI.
+2. Calls a server-side tool (`smartSearchTool`) to retrieve relevant documents from WP Engine AI Toolkit vector search.
+3. Passes those results back into the model.
+4. Streams a grounded conversational answer to the UI.
+
+This pattern helps answers stay aligned with your WordPress content instead of relying only on base model knowledge.
+
+## Architecture
+
+- Frontend chat UI: Next.js App Router client components.
+- API endpoint: `src/app/api/chat/route.ts`.
+- Retrieval tool: `src/app/utils/tools.js`.
+- Smart Search request helper: `src/app/utils/context.ts`.
+- LLM provider: Google Vertex AI (`@ai-sdk/google-vertex`).
+
+## Environment Setup
+
+1. Copy the example file:
+
+```bash
+cp .env.example .env.local
+```
+
+2. Fill in `.env.local` with real values:
+
+- `GOOGLE_APPLICATION_CREDENTIALS`: Absolute path to your Google service account JSON key.
+- `GOOGLE_VERTEX_PROJECT`: Google Cloud project ID.
+- `GOOGLE_VERTEX_LOCATION`: Vertex region (for example `us-central1`).
+- `SMART_SEARCH_URL`: WP Engine Smart Search GraphQL endpoint.
+- `SMART_SEARCH_ACCESS_TOKEN`: Bearer token for the Smart Search endpoint.
+
+3. Restart the app after any env var changes.
+
+## Running Locally
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build and Start
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Notes
 
-To learn more about Next.js, take a look at the following resources:
+- `.env.local` is ignored by git.
+- `.env.example` is tracked for onboarding.
+- If answers are blank, check server logs for tool-call steps and verify a follow-up text generation step is occurring.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
